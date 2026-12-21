@@ -1,0 +1,9 @@
+integration_branch = "rc"
+test = "npm ci && npm run build && npm run typecheck"
+release = "sugar release"
+build = "python3 scripts/publish.py"
+deploy = "node scripts/check-deploy.mjs"
+
+[sugar_release]
+version_file = "package.json"
+workflow = "publish.yml"
