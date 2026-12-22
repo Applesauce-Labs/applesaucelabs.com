@@ -1,0 +1,30 @@
+name: Build Pages artifact
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          npm ci
+          npm run build
+          test "$(cat build/CNAME)" = applesaucelabs.com
+          touch build/.nojekyll
+          echo "$GITHUB_SHA" > build/version.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site-${{ github.sha }}-${{ github.run_attempt }}
+          path: build/
+          include-hidden-files: true
+          if-no-files-found: error
